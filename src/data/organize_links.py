@@ -86,7 +86,10 @@ def categorize_links(links_data):
         max_matches = 0
         
         for category, keywords in category_keywords.items():
-            matches = sum(1 for keyword in keywords if keyword in combined_text)
+            matches = 0
+            for keyword in keywords:
+                if keyword in combined_text:
+                    matches += 1
             if matches > max_matches:
                 max_matches = matches
                 matched_category = category
