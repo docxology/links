@@ -122,7 +122,7 @@ Extracts per document a structured `categories` object: `principles`, `policies`
 
 | Function | Description |
 |----------|-------------|
-| `create_site_specific_structure(extracted_data, output_dir)` | `output/site_specific/<category>/<safe_url>.json` |
+| `create_site_specific_structure(extracted_data, output_dir)` | Per-URL JSON in `output/site_specific/<category>/`. Colliding URL names use SHA-256 filenames for additional records. |
 | `create_compiled_structure(extracted_data, output_dir)` | `output/compiled/` JSON + `*_summary.txt` |
 | `main()` | Load `EXTRACTED_CONCEPTS_PATH` → both trees; returns dict with paths |
 
