@@ -2,6 +2,7 @@
 Module for organizing extracted principles, policies, values, and goals into site-specific and compiled formats.
 """
 
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -31,28 +32,31 @@ def create_site_specific_structure(extracted_data: Dict[str, Any], output_dir: P
         category_dir = site_specific_dir / category_name
         category_dir.mkdir(exist_ok=True)
 
-        for doc_idx, document in enumerate(documents):
+        documents_by_stem = {}
+        for index, document in enumerate(documents):
             if document.get("status") != "success":
                 continue
-
             url = document.get("url", "unknown")
-            # Create a safe filename from URL
-            safe_filename = "".join(c for c in url if c.isalnum() or c in (' ', '-', '_')).rstrip()
-            if not safe_filename:
-                safe_filename = f"document_{doc_idx}"
+            stem = "".join(c for c in url if c.isalnum() or c in " -_").rstrip() or f"document_{index}"
+            documents_by_stem.setdefault(stem, {})[url] = document
 
-            doc_file = category_dir / f"{safe_filename}.json"
+        for stem, by_url in documents_by_stem.items():
+            for index, url in enumerate(sorted(by_url)):
+                document = by_url[url]
+                # Preserve the established name for unique URLs and break collisions deterministically.
+                filename = stem if index == 0 else "~" + hashlib.sha256(url.encode("utf-8")).hexdigest()
+                doc_file = category_dir / f"{filename}.json"
 
-            # Structure the document with original content and extracted categories
-            doc_data = {
-                "url": document.get("url"),
-                "title": document.get("title"),
-                "categories": document.get("categories", {}),
-                "raw_response": document.get("raw_response", "")
-            }
+                # Structure the document with original content and extracted categories
+                doc_data = {
+                    "url": document.get("url"),
+                    "title": document.get("title"),
+                    "categories": document.get("categories", {}),
+                    "raw_response": document.get("raw_response", "")
+                }
 
-            with open(doc_file, 'w', encoding='utf-8') as f:
-                json.dump(doc_data, f, indent=2)
+                with open(doc_file, 'w', encoding='utf-8') as f:
+                    json.dump(doc_data, f, indent=2)
 
     return site_specific_dir
 
@@ -102,31 +106,34 @@ def create_compiled_structure(extracted_data: Dict[str, Any], output_dir: Path) 
 
     # Save compiled data for each category
     for cat_name, items in compiled_data.items():
-        if items:  # Only save non-empty categories
-            category_file = compiled_dir / f"{cat_name}.json"
-            with open(category_file, 'w', encoding='utf-8') as f:
-                json.dump({
-                    "category": cat_name,
-                    "count": len(items),
-                    "items": items
-                }, f, indent=2)
+        if not items:
+            (compiled_dir / f"{cat_name}.json").unlink(missing_ok=True)
+            (compiled_dir / f"{cat_name}_summary.txt").unlink(missing_ok=True)
+            continue
+        category_file = compiled_dir / f"{cat_name}.json"
+        with open(category_file, 'w', encoding='utf-8') as f:
+            json.dump({
+                "category": cat_name,
+                "count": len(items),
+                "items": items
+            }, f, indent=2)
 
-            # Also create a text summary
-            text_file = compiled_dir / f"{cat_name}_summary.txt"
-            with open(text_file, 'w', encoding='utf-8') as f:
-                f.write(f"=== {cat_name.upper()} SUMMARY ===\n\n")
-                f.write(f"Total items: {len(items)}\n\n")
+        # Also create a text summary
+        text_file = compiled_dir / f"{cat_name}_summary.txt"
+        with open(text_file, 'w', encoding='utf-8') as f:
+            f.write(f"=== {cat_name.upper()} SUMMARY ===\n\n")
+            f.write(f"Total items: {len(items)}\n\n")
 
-                for i, item in enumerate(items, 1):
-                    f.write(f"{i}. {item.get('title', 'No title')}\n")
-                    f.write(f"   Source: {item.get('source_title', 'Unknown')} ({item.get('source_url', 'Unknown URL')})\n")
-                    f.write(f"   Content: {item.get('content', 'No content')}\n")
-                    f.write(f"   Explanation: {item.get('explanation', 'No explanation')}\n")
-                    if item.get('context'):
-                        f.write(f"   Context: {item.get('context')}\n")
-                    if item.get('implementation'):
-                        f.write(f"   Implementation: {item.get('implementation')}\n")
-                    f.write("\n" + "-"*80 + "\n\n")
+            for i, item in enumerate(items, 1):
+                f.write(f"{i}. {item.get('title', 'No title')}\n")
+                f.write(f"   Source: {item.get('source_title', 'Unknown')} ({item.get('source_url', 'Unknown URL')})\n")
+                f.write(f"   Content: {item.get('content', 'No content')}\n")
+                f.write(f"   Explanation: {item.get('explanation', 'No explanation')}\n")
+                if item.get('context'):
+                    f.write(f"   Context: {item.get('context')}\n")
+                if item.get('implementation'):
+                    f.write(f"   Implementation: {item.get('implementation')}\n")
+                f.write("\n" + "-"*80 + "\n\n")
 
     return compiled_dir
 
