@@ -8,6 +8,7 @@ This module takes the generated political platform and creates:
 
 import json
 import os
+from html import escape
 from pathlib import Path
 from src.utils.logger import get_logger
 from src.utils.config import PLATFORM_OUTPUT_PATH, OUTPUT_DIR
@@ -277,7 +278,7 @@ def render_html(platform_data):
     
     # Add executive summary if available
     if "executive_summary" in platform_data and platform_data["executive_summary"]:
-        summary_content = platform_data["executive_summary"].replace("Executive Summary:", "").strip()
+        summary_content = escape(platform_data["executive_summary"].replace("Executive Summary:", "").strip())
         html += f"""
     <div class="executive-summary">
         <h2>Executive Summary</h2>
@@ -335,6 +336,7 @@ def render_html(platform_data):
                             title, _ = section_title.split(":", 1)
                         else:
                             title = section_title
+                        title = escape(title)
                         
                         # Create collapsible section
                         checked = ' checked' if j <= 2 else ''  # Open first two sections by default
@@ -348,7 +350,7 @@ def render_html(platform_data):
                         formatted_content = ""
                         for paragraph in content_text.split("\n\n"):
                             if paragraph.strip():
-                                formatted_content += f"<p>{paragraph}</p>\n"
+                                formatted_content += f"<p>{escape(paragraph)}</p>\n"
                         
                         html += f'        <div class="section-content">\n'
                         html += f'            {formatted_content}\n'
@@ -358,7 +360,7 @@ def render_html(platform_data):
                 paragraphs = content.split("\n\n")
                 for paragraph in paragraphs:
                     if paragraph.strip():
-                        html += f'        <p>{paragraph}</p>\n'
+                        html += f'        <p>{escape(paragraph)}</p>\n'
             
             html += '    </div>\n'
     

@@ -31,98 +31,30 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+_ONLY_FLAG_TO_SKIP = {
+    "only_organize": "skip_organize",
+    "only_scrape": "skip_scrape",
+    "only_extract": "skip_extract",
+    "only_organize_extractions": "skip_organize_extractions",
+    "only_essays": "skip_essays",
+    "only_essay_images": "skip_essay_images",
+    "only_analyze": "skip_analyze",
+    "only_render": "skip_render",
+    "only_images": "skip_images",
+}
+
+
 def apply_only_flags(args: argparse.Namespace) -> None:
-    """Mutate skip flags so exactly one stage runs when an --only-* flag is set (fixed script order)."""
-    if args.only_organize:
-        args.skip_scrape = True
-        args.skip_extract = True
-        args.skip_organize_extractions = True
-        args.skip_essays = True
-        args.skip_essay_images = True
-        args.skip_analyze = True
-        args.skip_render = True
-        args.skip_images = True
-        args.skip_organize = False
-    if args.only_scrape:
-        args.skip_organize = True
-        args.skip_extract = True
-        args.skip_organize_extractions = True
-        args.skip_essays = True
-        args.skip_essay_images = True
-        args.skip_analyze = True
-        args.skip_render = True
-        args.skip_images = True
-        args.skip_scrape = False
-    if args.only_extract:
-        args.skip_organize = True
-        args.skip_scrape = True
-        args.skip_organize_extractions = True
-        args.skip_essays = True
-        args.skip_essay_images = True
-        args.skip_analyze = True
-        args.skip_render = True
-        args.skip_images = True
-        args.skip_extract = False
-    if args.only_organize_extractions:
-        args.skip_organize = True
-        args.skip_scrape = True
-        args.skip_extract = True
-        args.skip_essays = True
-        args.skip_essay_images = True
-        args.skip_analyze = True
-        args.skip_render = True
-        args.skip_images = True
-        args.skip_organize_extractions = False
-    if args.only_essays:
-        args.skip_organize = True
-        args.skip_scrape = True
-        args.skip_extract = True
-        args.skip_organize_extractions = True
-        args.skip_essay_images = True
-        args.skip_analyze = True
-        args.skip_render = True
-        args.skip_images = True
-        args.skip_essays = False
-    if args.only_essay_images:
-        args.skip_organize = True
-        args.skip_scrape = True
-        args.skip_extract = True
-        args.skip_organize_extractions = True
-        args.skip_essays = True
-        args.skip_analyze = True
-        args.skip_render = True
-        args.skip_images = True
-        args.skip_essay_images = False
-    if args.only_analyze:
-        args.skip_organize = True
-        args.skip_scrape = True
-        args.skip_extract = True
-        args.skip_organize_extractions = True
-        args.skip_essays = True
-        args.skip_essay_images = True
-        args.skip_render = True
-        args.skip_images = True
-        args.skip_analyze = False
-    if args.only_render:
-        args.skip_organize = True
-        args.skip_scrape = True
-        args.skip_extract = True
-        args.skip_organize_extractions = True
-        args.skip_essays = True
-        args.skip_essay_images = True
-        args.skip_analyze = True
-        args.skip_images = True
-        args.skip_render = False
-    if args.only_images:
-        args.skip_organize = True
-        args.skip_scrape = True
-        args.skip_extract = True
-        args.skip_organize_extractions = True
-        args.skip_essays = True
-        args.skip_essay_images = True
-        args.skip_analyze = True
-        args.skip_render = True
-        args.skip_images = False
+    """Mutate skip flags so every selected --only-* stage runs in pipeline order."""
+    selected = {
+        skip_attr
+        for flag, skip_attr in _ONLY_FLAG_TO_SKIP.items()
+        if getattr(args, flag, False)
+    }
+    if not selected:
+        return
+    for skip_attr in _ONLY_FLAG_TO_SKIP.values():
+        setattr(args, skip_attr, skip_attr not in selected)
 
 
 def parse_pipeline_argv(argv: list[str]) -> dict[str, Any]:

@@ -12,6 +12,25 @@ from src.utils.logger import get_logger
 # Set up logger
 logger = get_logger("organize_extractions", "organize.log")
 
+SUPPORTED_CATEGORIES = ("principles", "policies", "values", "goals")
+
+
+def _validate_compiled_categories(extracted_data: Dict[str, Any]) -> None:
+    """Raise before any compiled artifact is written if a document has unknown categories."""
+    for documents in extracted_data.values():
+        for document in documents:
+            if document.get("status") != "success":
+                continue
+            categories = document.get("categories", {}) or {}
+            unknown = sorted(cat for cat in categories if cat not in SUPPORTED_CATEGORIES)
+            if unknown:
+                url = document.get("url", "unknown")
+                raise ValueError(
+                    f"Unsupported extraction categories {unknown} for {url}. "
+                    f"Supported categories: {', '.join(SUPPORTED_CATEGORIES)}."
+                )
+
+
 def create_site_specific_structure(extracted_data: Dict[str, Any], output_dir: Path) -> Path:
     """
     Create site-specific files with scraped content organized by extracted categories.
@@ -71,18 +90,15 @@ def create_compiled_structure(extracted_data: Dict[str, Any], output_dir: Path) 
     Returns:
         Path to the compiled folder
     """
+    _validate_compiled_categories(extracted_data)
+
     compiled_dir = output_dir / "compiled"
     compiled_dir.mkdir(exist_ok=True, parents=True)
 
     logger.info(f"Creating compiled structure in {compiled_dir}")
 
     # Initialize compiled data structure
-    compiled_data = {
-        "principles": [],
-        "policies": [],
-        "values": [],
-        "goals": []
-    }
+    compiled_data = {cat_name: [] for cat_name in SUPPORTED_CATEGORIES}
 
     # Aggregate data from all documents
     for category_name, documents in extracted_data.items():

@@ -169,6 +169,34 @@ def test_scrape_links(mock_tqdm, mock_scrape_url):
     assert mock_scrape_url.call_count == 2
 
 
+@patch('src.scrapers.scrape_sites.time.sleep')
+@patch('src.scrapers.scrape_sites.tqdm')
+@patch('src.scrapers.scrape_sites.scrape_url')
+def test_scrape_links_keeps_all_links_and_does_not_mutate_input(
+    mock_scrape_url, mock_tqdm, mock_sleep, tmp_path, monkeypatch
+):
+    """Category links within MAX_LINKS are not truncated at 20 and input is untouched."""
+    monkeypatch.setattr(
+        'src.scrapers.scrape_sites.SCRAPED_DATA_PATH', tmp_path / "scraped.json"
+    )
+    mock_scrape_url.side_effect = lambda url: {
+        "url": url,
+        "status": "success",
+        "content": None,
+        "title": "Test",
+    }
+    organized_links = {
+        "category": [{"url": f"https://example.com/{i}"} for i in range(25)]
+    }
+    original_links = {"category": list(organized_links["category"])}
+
+    results = scrape_links(organized_links)
+
+    assert len(results["category"]) == 25
+    assert mock_scrape_url.call_count == 25
+    assert organized_links == original_links
+
+
 @patch('builtins.open', new_callable=mock_open)
 @patch('json.dump')
 @patch('os.makedirs')

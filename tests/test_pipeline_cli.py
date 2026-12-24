@@ -47,12 +47,12 @@ def test_only_extract():
     }
 
 
-def test_later_only_wins():
-    """Later ``--only-*`` wins: extract then analyze leaves only analyze running."""
+def test_multiple_only_flags_compose():
+    """Multiple ``--only-*`` flags run every selected stage in pipeline order."""
     assert parse_pipeline_argv(["--only-extract", "--only-analyze"]) == {
         "skip_organize": True,
         "skip_scrape": True,
-        "skip_extract": True,
+        "skip_extract": False,
         "skip_organize_extractions": True,
         "skip_essays": True,
         "skip_essay_images": True,
@@ -60,6 +60,12 @@ def test_later_only_wins():
         "skip_render": True,
         "skip_images": True,
     }
+
+
+def test_multiple_only_flags_order_independent():
+    assert parse_pipeline_argv(["--only-analyze", "--only-extract"]) == parse_pipeline_argv(
+        ["--only-extract", "--only-analyze"]
+    )
 
 
 def test_only_extract_overrides_extra_skip():

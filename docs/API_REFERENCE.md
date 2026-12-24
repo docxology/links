@@ -50,7 +50,7 @@ Runs stages in order unless the corresponding `skip_*` is `True`. **`stages`** d
 | `--skip-analyze` | Skip stage 7 |
 | `--skip-render` | Skip stage 8 |
 | `--skip-images` | Skip stage 9 |
-| `--only-*` | Sets skips so only that stage runs; multiple `--only-*` apply in **fixed script order** (later handler wins, e.g. `--only-analyze` after `--only-extract` runs analyze only) |
+| `--only-*` | Sets skips so only the requested stage(s) run; multiple `--only-*` flags run all selected stages in pipeline order |
 
 ---
 
@@ -97,7 +97,7 @@ Paths and settings (loaded from environment via `python-dotenv`):
 |----------|-------------|
 | `load_organized_links(file_path)` | Load categorized JSON |
 | `scrape_url(url)` | GET with cache, return `status`, `content`, `source` |
-| `scrape_links(organized_links)` | Per-category scrape; caps each category at 20 links in code |
+| `scrape_links(organized_links)` | Scrape every link in each category without mutating the input |
 | `extract_meaningful_content(soup)` | Title, paragraphs, headings, list items, metadata |
 | `save_scraped_data(scraped_data, output_path)` | JSON + `*_text_extract.txt` |
 | `main()` | Load organized → scrape → save |
