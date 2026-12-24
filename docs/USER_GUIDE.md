@@ -70,7 +70,7 @@ uv run python -m src.main --skip-essay-images  # skip stage 6
 uv run python -m src.main --only-extract       # only stage 3
 ```
 
-If you pass more than one `--only-*` flag, handlers run in a **fixed script order**; a later stage (e.g. `--only-analyze`) overrides an earlier one (e.g. `--only-extract`).
+Passing more than one `--only-*` flag runs every requested stage in pipeline order (for example, `--only-extract --only-analyze` runs extract and then analyze).
 
 ## Troubleshooting
 

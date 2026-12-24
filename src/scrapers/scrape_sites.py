@@ -279,12 +279,6 @@ def scrape_links(organized_links):
     log_with_emoji(logger, 'INFO', 'START', "Starting scraping process")
     scraped_data = {}
     
-    # For testing: limit to first 20 links only in each category
-    for category in organized_links:
-        if len(organized_links[category]) > 20:
-            log_with_emoji(logger, 'INFO', 'INFO', f"Limiting {category} to first 20 links for testing")
-            organized_links[category] = organized_links[category][:20]
-    
     total_links = sum(len(links) for links in organized_links.values())
     log_with_emoji(logger, 'INFO', 'INFO', f"Total links to scrape: {total_links}")
     

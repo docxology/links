@@ -66,7 +66,9 @@ Follows TDD and "real data, no mocks" from `.cursorrules`: unit tests use real f
 
 ## Coverage
 
-Coverage is not enforced by CI in-repo; use `--cov=src` locally if you need a report. Aim for high coverage on config, parsing, and core logic.
+GitHub Actions runs the default offline suite on every push and pull request (see
+`.github/workflows/tests.yml`). Coverage is not enforced by CI; use `--cov=src` locally
+if you need a report. Aim for high coverage on config, parsing, and core logic.
 
 See [`tests/README.md`](../tests/README.md) and folder-level AGENTS.md for per-area details.
 

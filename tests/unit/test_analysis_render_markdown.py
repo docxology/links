@@ -62,6 +62,30 @@ def test_render_html(sample_platform):
     assert "This political platform was generated based on analysis of multiple sources" in html
 
 
+def test_render_html_escapes_untrusted_content():
+    """Platform content must not become live HTML markup."""
+    doc = {
+        "executive_summary": "Hello <script>alert('xss')</script>",
+        "political": "1. Overview:\nBody <img src=x onerror=alert(1)>",
+    }
+
+    html = render_html(doc)
+
+    assert "<script>alert('xss')</script>" not in html
+    assert "<img src=x onerror=alert(1)>" not in html
+    assert "&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;" in html
+    assert "&lt;img src=x onerror=alert(1)&gt;" in html
+
+
+def test_render_html_escapes_plain_paragraphs():
+    doc = {"other": "Plain paragraph with <b>bold</b> & \"quotes\"."}
+
+    html = render_html(doc)
+
+    assert "<b>bold</b>" not in html
+    assert "&lt;b&gt;bold&lt;/b&gt; &amp; &quot;quotes&quot;." in html
+
+
 @patch('builtins.open', new_callable=mock_open)
 @patch('os.makedirs')
 def test_save_markdown(mock_makedirs, mock_file, sample_platform):
