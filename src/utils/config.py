@@ -15,7 +15,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = BASE_DIR / "data"
 OUTPUT_DIR = BASE_DIR / "output"
 CACHE_DIR = BASE_DIR / "cached_data"
-LOGS_DIR = BASE_DIR / "logs"
+LOGS_DIR = Path(os.getenv("LINKS_LOGS_DIR", BASE_DIR / "logs"))
 
 # Create directories if they don't exist
 DATA_DIR.mkdir(exist_ok=True)
@@ -36,9 +36,9 @@ ANALYSIS_SUMMARY_PATH = OUTPUT_DIR / "analysis_summary.json"
 
 # API settings
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-GPT_MODEL = os.getenv("GPT_MODEL", "gpt-4")
-IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-1")
-ESSAY_IMAGE_MODEL = os.getenv("ESSAY_IMAGE_MODEL", "dall-e-3")
+GPT_MODEL = os.getenv("GPT_MODEL", "gpt-5.6-sol")
+IMAGE_MODEL = os.getenv("IMAGE_MODEL", "gpt-image-2.6-sunburst")
+ESSAY_IMAGE_MODEL = os.getenv("ESSAY_IMAGE_MODEL", "gpt-image-2.6-sunburst")
 
 # Scraping settings
 REQUEST_TIMEOUT = int(os.getenv("TIMEOUT", 30))

@@ -12,10 +12,13 @@ from src.utils.config import (
     LOGS_DIR,
     OPENAI_API_KEY,
     GPT_MODEL,
+    IMAGE_MODEL,
     REQUEST_TIMEOUT,
     MAX_CONCURRENT_REQUESTS,
     ESSAY_IMAGE_MODEL,
 )
+
+RETIRED_MODELS = {"gpt-4", "gpt-image-1", "dall-e-3"}
 
 
 def test_directory_paths():
@@ -33,9 +36,10 @@ def test_directory_paths():
     assert OUTPUT_DIR.exists() or OUTPUT_DIR == BASE_DIR / "output"
     assert OUTPUT_DIR.parent == BASE_DIR or OUTPUT_DIR.parent.parent == BASE_DIR
 
-    # Test that LOGS_DIR is a subdirectory of BASE_DIR
-    assert LOGS_DIR.exists() or LOGS_DIR == BASE_DIR / "logs"
-    assert LOGS_DIR.parent == BASE_DIR or LOGS_DIR.parent.parent == BASE_DIR
+    # Test that LOGS_DIR exists; it is overridable via LINKS_LOGS_DIR.
+    assert LOGS_DIR.exists()
+    if not os.environ.get("LINKS_LOGS_DIR"):
+        assert LOGS_DIR == BASE_DIR / "logs"
 
 
 def test_api_settings():
@@ -46,6 +50,11 @@ def test_api_settings():
     assert isinstance(GPT_MODEL, str)
     assert isinstance(ESSAY_IMAGE_MODEL, str)
     assert len(ESSAY_IMAGE_MODEL) > 0
+
+    # Defaults must not point at retired OpenAI models.
+    assert GPT_MODEL not in RETIRED_MODELS
+    assert IMAGE_MODEL not in RETIRED_MODELS
+    assert ESSAY_IMAGE_MODEL not in RETIRED_MODELS
     
     # REQUEST_TIMEOUT should be a positive integer
     assert isinstance(REQUEST_TIMEOUT, int)
@@ -54,6 +63,21 @@ def test_api_settings():
     # MAX_CONCURRENT_REQUESTS should be a positive integer
     assert isinstance(MAX_CONCURRENT_REQUESTS, int)
     assert MAX_CONCURRENT_REQUESTS > 0
+
+
+def test_logs_dir_env_override(monkeypatch, tmp_path):
+    """LINKS_LOGS_DIR redirects log output (used by the test suite)."""
+    import importlib
+
+    import src.utils.config as config
+
+    monkeypatch.setenv("LINKS_LOGS_DIR", str(tmp_path))
+    try:
+        reloaded = importlib.reload(config)
+        assert reloaded.LOGS_DIR == tmp_path
+    finally:
+        monkeypatch.delenv("LINKS_LOGS_DIR", raising=False)
+        importlib.reload(config)
 
 
 def test_file_paths():

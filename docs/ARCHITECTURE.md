@@ -26,10 +26,10 @@ flowchart LR
 3. **Extract** — `src/analysis/extract_concepts.py` → `output/extracted_concepts.json` (principles/policies/values/goals per document)
 4. **Organize extractions** — `src/analysis/organize_extractions.py` → `output/site_specific/`, `output/compiled/`
 5. **Essays** — `src/analysis/generate_essays.py` → `output/essays/`
-6. **Essay images** — `src/analysis/generate_essay_images.py` → `output/essay_images/` (image model: `ESSAY_IMAGE_MODEL`, default `dall-e-3`; chat prompts use `GPT_MODEL`)
+6. **Essay images** — `src/analysis/generate_essay_images.py` → `output/essay_images/` (image model: `ESSAY_IMAGE_MODEL`, default `gpt-image-2.6-sunburst`; chat prompts use `GPT_MODEL`)
 7. **Platform** — `src/analysis/generate_platform.py` → `output/political_platform.json`
 8. **Render** — `src/analysis/render_markdown.py` → `output/political_platform.md`, `output/political_platform.html`
-9. **Platform images** — `src/analysis/generate_images.py` → `output/platform_images/` (GPT-Image-1)
+9. **Platform images** — `src/analysis/generate_images.py` → `output/platform_images/` (`IMAGE_MODEL`, default `gpt-image-2.6-sunburst`)
 
 ## Dependency graph
 
@@ -57,12 +57,12 @@ All stages use:
 
 ## Image generation (two paths)
 
-- **Essay images** (`generate_essay_images.py`): `GPT_MODEL` builds two prompts (strict JSON); `client.images.generate` uses `ESSAY_IMAGE_MODEL` (default `dall-e-3`).
-- **Platform images** (`generate_images.py`): prompts from platform JSON; model `gpt-image-1` is hardcoded in the module (`IMAGE_MODEL` from config is currently unread).
+- **Essay images** (`generate_essay_images.py`): `GPT_MODEL` builds two prompts (strict JSON); `client.images.generate` uses `ESSAY_IMAGE_MODEL` (default `gpt-image-2.6-sunburst`). Per-essay failures are recorded in `generation_summary.json` and the stage fails after processing all essays.
+- **Platform images** (`generate_images.py`): prompts from platform JSON; `client.images.generate` uses `IMAGE_MODEL` (default `gpt-image-2.6-sunburst`). Generation or download failures raise instead of leaving an empty output directory.
 
 ## Error handling
 
-Scraping logs per-URL failures and continues where possible. Essay image generation fails the stage if prompt JSON is invalid or image download/generation errors (no silent fallbacks). Other LLM stages may catch exceptions and embed error strings in outputs.
+Scraping logs per-URL failures and continues where possible. Essay image generation records per-category results and fails the stage after processing all essays; platform image generation fails on any generation or download error. Essay and platform LLM stages propagate API errors instead of writing error text into output artifacts.
 
 ## Testing
 

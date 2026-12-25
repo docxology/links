@@ -43,31 +43,84 @@ def test_generate_image_prompts(sample_platform):
 
 
 def test_generate_images_function_exists():
-    """Test that generate_images function exists and uses GPT-Image-1."""
+    """Test that generate_images function exists and uses the configured model."""
     from src.analysis.generate_images import generate_images
 
     # Verify function exists
     assert callable(generate_images)
 
-    # Verify docstring mentions GPT-Image-1
-    assert "GPT-Image-1" in generate_images.__doc__
-
     # Verify function can be imported without errors
     assert generate_images is not None
 
 
-def test_gpt_image_1_model_reference():
-    """Test that GPT-Image-1 model is referenced in the code."""
+def test_generate_images_uses_configured_model_without_legacy_parameters():
+    """IMAGE_MODEL is used; legacy style and hd/standard quality values are gone."""
     import inspect
     from src.analysis.generate_images import generate_images
+    from src.utils.config import IMAGE_MODEL
 
-    # Get the source code of the function
     source = inspect.getsource(generate_images)
 
-    # Verify GPT-Image-1 model is referenced
-    assert "gpt-image-1" in source
-    assert "quality=\"hd\"" in source
-    assert "style=\"vivid\"" in source
+    assert "model=IMAGE_MODEL" in source
+    assert "style=" not in source
+    assert 'quality="hd"' not in source
+    assert 'quality="standard"' not in source
+    assert "gpt-image-1" not in source
+    assert IMAGE_MODEL not in {"gpt-image-1", "dall-e-3"}
+
+
+@patch("src.analysis.generate_images.OpenAI")
+def test_generate_images_raises_on_api_failure(mock_openai):
+    """A failing image request surfaces instead of returning an empty list."""
+    fake_client = MagicMock()
+    fake_client.images.generate.side_effect = RuntimeError("400 Bad Request: model unavailable")
+    mock_openai.return_value = fake_client
+
+    with pytest.raises(RuntimeError, match="model unavailable"):
+        generate_images(["a prompt"])
+
+
+@patch("src.analysis.generate_images.time.sleep")
+@patch("src.analysis.generate_images.requests.get")
+@patch("src.analysis.generate_images.OpenAI")
+def test_generate_images_downloads_with_timeout(mock_openai, mock_get, mock_sleep, tmp_path, monkeypatch):
+    """Downloading a URL response uses the configured timeout and writes the image."""
+    from src.analysis.generate_images import generate_images
+    import src.analysis.generate_images as module
+
+    monkeypatch.setattr(module, "IMAGES_OUTPUT_DIR", tmp_path)
+
+    fake_client = MagicMock()
+    image_data = MagicMock()
+    image_data.b64_json = None
+    image_data.url = "https://cdn.example/image.png"
+    fake_client.images.generate.return_value.data = [image_data]
+    mock_openai.return_value = fake_client
+
+    download = MagicMock()
+    download.content = b"image-bytes"
+    mock_get.return_value = download
+
+    paths = generate_images(["a prompt"])
+
+    mock_get.assert_called_once_with("https://cdn.example/image.png", timeout=module.REQUEST_TIMEOUT)
+    assert paths == [tmp_path / "platform_image_1.png"]
+    assert paths[0].read_bytes() == b"image-bytes"
+
+
+@patch("src.analysis.generate_images.generate_images")
+@patch("src.analysis.generate_images.generate_image_prompts")
+@patch("src.analysis.generate_images.load_platform_data")
+def test_main_fails_when_no_images_generated(mock_load, mock_prompts, mock_generate):
+    """Zero generated images fails the stage instead of reporting success."""
+    mock_load.return_value = {"executive_summary": "Summary"}
+    mock_prompts.return_value = ["prompt"]
+    mock_generate.return_value = []
+
+    from src.analysis.generate_images import main
+
+    with pytest.raises(RuntimeError, match="No platform images"):
+        main()
 
 
 @patch('src.analysis.generate_images.load_platform_data')

@@ -40,7 +40,8 @@ Use the `openai` v1 client: `OpenAI(api_key=..., http_client=httpx.Client(timeou
 
 ## Continuous integration
 
-No workflow is checked into this repository yet. To add CI, create `.github/workflows/` and run `uv run pytest` there.
+GitHub Actions runs the offline test suite on every push and pull request (see
+`.github/workflows/tests.yml`).
 
 ## Contributing
 

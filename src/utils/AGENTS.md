@@ -6,7 +6,7 @@
 
 - `load_dotenv()` at module import
 - Creates `data/`, `output/`, `cached_data/`, `logs/` on import if missing
-- Environment: `OPENAI_API_KEY`, `GPT_MODEL` (default `gpt-4`), `IMAGE_MODEL`, `ESSAY_IMAGE_MODEL` (default `dall-e-3`), `TIMEOUT` (mapped to `REQUEST_TIMEOUT`), `MAX_LINKS` (default 40), `LOG_LEVEL`
+- Environment: `OPENAI_API_KEY`, `GPT_MODEL` (default `gpt-5.6-sol`), `IMAGE_MODEL` (default `gpt-image-2.6-sunburst`), `ESSAY_IMAGE_MODEL` (default `gpt-image-2.6-sunburst`), `LINKS_LOGS_DIR`, `TIMEOUT` (mapped to `REQUEST_TIMEOUT`), `MAX_LINKS` (default 40), `LOG_LEVEL`
 - `validate_files()`, `validate_api_key()` for production use
 - `MAX_CONCURRENT_REQUESTS = 5` (hard-coded)
 

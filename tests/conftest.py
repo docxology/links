@@ -6,8 +6,17 @@ This file contains fixtures that can be used across all tests.
 
 import os
 import json
+import atexit
+import shutil
+import tempfile
 import pytest
 from pathlib import Path
+
+
+# Keep test logs out of the working tree; src.utils.config reads this at import time.
+_test_logs_dir = tempfile.mkdtemp(prefix="links-test-logs-")
+os.environ.setdefault("LINKS_LOGS_DIR", _test_logs_dir)
+atexit.register(shutil.rmtree, _test_logs_dir, True)
 
 
 @pytest.fixture

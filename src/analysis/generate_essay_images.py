@@ -2,6 +2,7 @@
 Module for generating images from essay content using OpenAI's image generation API.
 """
 
+import base64
 import json
 import os
 import re
@@ -12,7 +13,13 @@ import requests
 from httpx import Client
 from openai import OpenAI
 
-from src.utils.config import OPENAI_API_KEY, ESSAY_IMAGE_MODEL, GPT_MODEL, validate_api_key
+from src.utils.config import (
+    OPENAI_API_KEY,
+    ESSAY_IMAGE_MODEL,
+    GPT_MODEL,
+    REQUEST_TIMEOUT,
+    validate_api_key,
+)
 from src.utils.logger import get_logger
 
 logger = get_logger("generate_essay_images", "images.log")
@@ -115,6 +122,14 @@ Make sure each prompt is optimized for AI image generation and captures the inte
     return _parse_two_prompt_strings(prompts_text)
 
 
+class EssayImageGenerationError(RuntimeError):
+    """Raised when at least one image for an essay could not be generated."""
+
+    def __init__(self, message: str, images: List[str]):
+        super().__init__(message)
+        self.images = images
+
+
 def generate_image(prompt: str, category: str, image_number: int, output_dir: Path) -> str:
     """
     Generate a single image from a prompt.
@@ -137,22 +152,27 @@ def generate_image(prompt: str, category: str, image_number: int, output_dir: Pa
         model=ESSAY_IMAGE_MODEL,
         prompt=prompt,
         size="1024x1024",
-        quality="standard",
+        quality="high",
         n=1,
     )
 
-    image_url = response.data[0].url
-    if not image_url:
-        raise RuntimeError("Image API returned no URL")
-
-    image_response = requests.get(image_url, timeout=120)
-    image_response.raise_for_status()
+    image_data = response.data[0]
+    b64_json = getattr(image_data, "b64_json", None)
+    if b64_json:
+        content = base64.b64decode(b64_json)
+    else:
+        image_url = getattr(image_data, "url", None)
+        if not image_url:
+            raise RuntimeError("Image API returned no URL or image data")
+        image_response = requests.get(image_url, timeout=REQUEST_TIMEOUT)
+        image_response.raise_for_status()
+        content = image_response.content
 
     image_filename = f"{category}_image_{image_number}.png"
     image_path = output_dir / image_filename
 
     with open(image_path, "wb") as f:
-        f.write(image_response.content)
+        f.write(content)
 
     logger.info(f"Image saved to {image_path}")
     return str(image_path)
@@ -179,9 +199,12 @@ def generate_images_for_essay(essay_file: Path, category: str, output_dir: Path)
     logger.info(f"Generated prompts: {prompts}")
 
     generated_images: List[str] = []
-    for i, p in enumerate(prompts, 1):
-        image_path = generate_image(p, category, i, output_dir)
-        generated_images.append(image_path)
+    try:
+        for i, p in enumerate(prompts, 1):
+            image_path = generate_image(p, category, i, output_dir)
+            generated_images.append(image_path)
+    except Exception as e:
+        raise EssayImageGenerationError(str(e), generated_images) from e
 
     return generated_images
 
@@ -202,15 +225,24 @@ def main():
 
     logger.info("Starting image generation process")
 
-    essay_files = list(essays_dir.glob("*_essay.md"))
+    essay_files = sorted(essays_dir.glob("*_essay.md"))
     generated_images = {}
+    failed_categories: List[str] = []
 
     for essay_file in essay_files:
         category = essay_file.stem.replace("_essay", "")
-        images = generate_images_for_essay(essay_file, category, images_dir)
-        generated_images[category] = images
-
-    logger.info(f"Image generation completed. Images saved to {images_dir}")
+        try:
+            images = generate_images_for_essay(essay_file, category, images_dir)
+        except EssayImageGenerationError as e:
+            logger.error(f"Error generating images for {category}: {e}")
+            generated_images[category] = {"images": e.images, "error": str(e)}
+            failed_categories.append(category)
+        except Exception as e:
+            logger.error(f"Error generating images for {category}: {e}")
+            generated_images[category] = {"images": [], "error": str(e)}
+            failed_categories.append(category)
+        else:
+            generated_images[category] = {"images": images, "error": None}
 
     summary_file = images_dir / "generation_summary.json"
     with open(summary_file, "w", encoding="utf-8") as f:
@@ -223,9 +255,18 @@ def main():
             indent=2,
         )
 
+    logger.info(f"Image generation completed. Images saved to {images_dir}")
+
+    if failed_categories:
+        raise RuntimeError(
+            "Image generation failed for categories: " + ", ".join(failed_categories)
+        )
+
     return {
         "images_dir": str(images_dir),
-        "generated_images": generated_images,
+        "generated_images": {
+            category: entry["images"] for category, entry in generated_images.items()
+        },
     }
 
 

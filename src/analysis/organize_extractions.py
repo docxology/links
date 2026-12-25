@@ -42,6 +42,8 @@ def create_site_specific_structure(extracted_data: Dict[str, Any], output_dir: P
     Returns:
         Path to the site-specific folder
     """
+    _validate_compiled_categories(extracted_data)
+
     site_specific_dir = output_dir / "site_specific"
     site_specific_dir.mkdir(exist_ok=True, parents=True)
 
@@ -168,6 +170,9 @@ def main():
 
     with open(EXTRACTED_CONCEPTS_PATH, 'r', encoding='utf-8') as f:
         extracted_data = json.load(f)
+
+    # Validate before writing either tree so invalid input leaves no partial artifacts.
+    _validate_compiled_categories(extracted_data)
 
     # Create site-specific structure
     site_specific_dir = create_site_specific_structure(extracted_data, OUTPUT_DIR)
