@@ -9,7 +9,7 @@ Entry point: `python -m src.main`. Delegates to `parse_pipeline_argv(sys.argv[1:
 | Function | Description |
 |----------|-------------|
 | `build_parser()` | `ArgumentParser` with all `--skip-*` and `--only-*` flags |
-| `apply_only_flags(args)` | Mutates `args` so a single `--only-*` stage runs |
+| `apply_only_flags(args)` | Mutates `args` so every selected `--only-*` stage runs in pipeline order |
 | `parse_pipeline_argv(argv)` | Parse argv without program name → dict of `skip_*` keys for `run_pipeline` |
 
 ## `src.pipeline_orchestration`
@@ -62,6 +62,7 @@ Paths and settings (loaded from environment via `python-dotenv`):
 |------|--------|
 | `BASE_DIR` | Project root |
 | `DATA_DIR`, `OUTPUT_DIR`, `CACHE_DIR`, `LOGS_DIR` | Subdirectories under `BASE_DIR` |
+| `LOGS_DIR` | `BASE_DIR / "logs"`, overridable with `LINKS_LOGS_DIR` |
 | `RAW_LINKS_PATH` | `bestofnow_urls.json` |
 | `TAGS_JSON_PATH` | `bestofnow_tags.json` |
 | `ORGANIZED_LINKS_PATH` | `data/organized_links.json` |
@@ -69,9 +70,9 @@ Paths and settings (loaded from environment via `python-dotenv`):
 | `EXTRACTED_CONCEPTS_PATH` | `output/extracted_concepts.json` |
 | `PLATFORM_OUTPUT_PATH` | `output/political_platform.json` |
 | `OPENAI_API_KEY` | API key |
-| `GPT_MODEL` | Chat model (default `gpt-4`) |
-| `IMAGE_MODEL` | Declared here (default `gpt-image-1`); `generate_images.py` currently hardcodes `gpt-image-1` |
-| `ESSAY_IMAGE_MODEL` | Essay images in `generate_essay_images.py` (default `dall-e-3`) |
+| `GPT_MODEL` | Chat model (default `gpt-5.6-sol`) |
+| `IMAGE_MODEL` | Platform images in `generate_images.py` (default `gpt-image-2.6-sunburst`) |
+| `ESSAY_IMAGE_MODEL` | Essay images in `generate_essay_images.py` (default `gpt-image-2.6-sunburst`) |
 | `REQUEST_TIMEOUT` | `int(os.getenv("TIMEOUT", 30))` |
 | `MAX_LINKS` | Default `40` |
 | `MAX_CONCURRENT_REQUESTS` | Constant `5` |
@@ -142,7 +143,7 @@ Extracts per document a structured `categories` object: `principles`, `policies`
 
 ## `src.analysis.generate_essay_images`
 
-Chat prompts use **`GPT_MODEL`**. **`ESSAY_IMAGE_MODEL`** (default `dall-e-3`) is passed to `client.images.generate`. Prompts must parse as a JSON array of exactly two non-empty strings or `extract_image_prompts_from_essay` raises `ValueError`.
+Chat prompts use **`GPT_MODEL`**. **`ESSAY_IMAGE_MODEL`** (default `gpt-image-2.6-sunburst`) is passed to `client.images.generate`. Prompts must parse as a JSON array of exactly two non-empty strings or `extract_image_prompts_from_essay` raises `ValueError`. Per-essay failures are recorded in `generation_summary.json` and the stage fails after processing all essays.
 
 | Function | Description |
 |----------|-------------|
@@ -179,7 +180,7 @@ Constants: `MARKDOWN_OUTPUT_PATH`, `HTML_OUTPUT_PATH` under `output/`.
 
 ## `src.analysis.generate_images`
 
-Platform manifesto images: **`gpt-image-1`** in `client.images.generate`.
+Platform manifesto images: **`IMAGE_MODEL`** (default `gpt-image-2.6-sunburst`) in `client.images.generate`. The stage raises on generation or download failure and requires at least one image to be produced.
 
 | Function | Description |
 |----------|-------------|

@@ -93,6 +93,51 @@ def test_generate_platform(mock_openai):
 
 
 @patch('src.analysis.generate_platform.get_client')
+def test_generate_platform_surfaces_api_errors(mock_openai):
+    """A failing client raises instead of writing error text into sections."""
+    mock_openai.side_effect = RuntimeError("429 rate limit")
+
+    extracted_concepts = {
+        "tech": [
+            {
+                "url": "https://example.com/tech",
+                "title": "Tech Article",
+                "status": "success",
+                "concepts": "AI Ethics: Establishing ethical guidelines",
+            }
+        ]
+    }
+
+    with pytest.raises(RuntimeError, match="429 rate limit"):
+        generate_platform(extracted_concepts)
+
+
+@patch('src.analysis.generate_platform.save_platform')
+@patch('src.analysis.generate_platform.load_extracted_concepts')
+@patch('src.analysis.generate_platform.get_client')
+def test_main_does_not_save_platform_on_api_error(mock_openai, mock_load, mock_save):
+    """main() fails before saving any artifact when generation raises."""
+    mock_openai.side_effect = RuntimeError("429 rate limit")
+    mock_load.return_value = {
+        "tech": [
+            {
+                "url": "https://example.com/tech",
+                "title": "Tech Article",
+                "status": "success",
+                "concepts": "AI Ethics: Establishing ethical guidelines",
+            }
+        ]
+    }
+
+    from src.analysis.generate_platform import main
+
+    with pytest.raises(RuntimeError, match="429 rate limit"):
+        main()
+
+    mock_save.assert_not_called()
+
+
+@patch('src.analysis.generate_platform.get_client')
 def test_generate_platform_invalid_response(mock_openai):
     """Test generating a platform with an invalid response from the API."""
     # Setup mock OpenAI to return invalid JSON

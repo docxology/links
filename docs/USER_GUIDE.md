@@ -7,10 +7,10 @@
 3. Extracts **principles**, **policies**, **values**, and **goals** per page via an LLM.
 4. Writes per-site and compiled aggregates for downstream writing.
 5. Generates long-form essays per aggregate category.
-6. Optionally generates images per essay (DALL·E 3).
+6. Optionally generates images per essay (GPT Image model).
 7. Synthesizes a full political platform JSON from extracted concepts.
 8. Renders Markdown and static HTML for the platform.
-9. Generates platform-themed images (GPT-Image-1).
+9. Generates platform-themed images (GPT Image model).
 
 ## Local metadata organization
 
@@ -40,9 +40,10 @@ uv run python -m src.main
 | `OPENAI_API_KEY` | Used by provider-backed stages |
 | `TIMEOUT` | Scraping timeout (seconds); not the name `REQUEST_TIMEOUT` in `.env` |
 | `MAX_LINKS` | Default 40. A nonpositive value keeps all loaded rows |
-| `GPT_MODEL` | Chat completions for extraction, platform, essays, essay-image prompts |
-| `IMAGE_MODEL` | Declared in `src/utils/config.py`; `generate_images.py` currently hardcodes `gpt-image-1` |
-| `ESSAY_IMAGE_MODEL` | Essay images (`generate_essay_images.py`; default `dall-e-3`) |
+| `GPT_MODEL` | Chat completions for extraction, platform, essays, essay-image prompts (default `gpt-5.6-sol`) |
+| `IMAGE_MODEL` | Platform images (`generate_images.py`; default `gpt-image-2.6-sunburst`) |
+| `ESSAY_IMAGE_MODEL` | Essay images (`generate_essay_images.py`; default `gpt-image-2.6-sunburst`) |
+| `LINKS_LOGS_DIR` | Optional override for the log output directory (default `logs/`) |
 | `LOG_LEVEL` | e.g. `DEBUG` for verbose logs |
 
 ## Outputs (under `output/`)

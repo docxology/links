@@ -149,27 +149,22 @@ Style guidelines:
 Format the essay with proper headings and subheadings. Begin each major claim with its source attribution.
 """
 
-    try:
-        response = get_client().chat.completions.create(
-            model=GPT_MODEL,
-            messages=[
-                {"role": "system", "content": f"You are an expert academic writer specializing in synthesizing information from multiple sources into well-attributed, insightful analyses of {category.lower()}. You excel at proper source attribution and creating meaningful connections between different perspectives."},
-                {"role": "user", "content": prompt}
-            ],
-            max_tokens=3500,
-            temperature=0.3  # Lower temperature for more focused, attribution-heavy writing
-        )
+    response = get_client().chat.completions.create(
+        model=GPT_MODEL,
+        messages=[
+            {"role": "system", "content": f"You are an expert academic writer specializing in synthesizing information from multiple sources into well-attributed, insightful analyses of {category.lower()}. You excel at proper source attribution and creating meaningful connections between different perspectives."},
+            {"role": "user", "content": prompt}
+        ],
+        max_tokens=3500,
+        temperature=0.3  # Lower temperature for more focused, attribution-heavy writing
+    )
 
-        essay = response.choices[0].message.content.strip()
+    essay = response.choices[0].message.content.strip()
 
-        # Post-process to ensure source index is included at the top of the essay
-        source_index_text = "\n\n**Source Index:**\n" + "\n".join([f"[Source {i}] {sources[f'Source {i}']['title']} ({sources[f'Source {i}']['url']})" for i in range(1, len(sources) + 1)])
+    # Post-process to ensure source index is included at the top of the essay
+    source_index_text = "\n\n**Source Index:**\n" + "\n".join([f"[Source {i}] {sources[f'Source {i}']['title']} ({sources[f'Source {i}']['url']})" for i in range(1, len(sources) + 1)])
 
-        return essay + source_index_text
-
-    except Exception as e:
-        logger.error(f"Error generating essay for {category}: {str(e)}")
-        return f"Error generating essay: {str(e)}"
+    return essay + source_index_text
 
 def generate_category_essay(category: str, items: List[Dict[str, Any]], output_dir: Path) -> Path:
     """

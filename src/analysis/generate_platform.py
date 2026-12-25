@@ -147,28 +147,24 @@ def generate_section(category, documents):
         str: Generated platform section.
     """
     logger.info(f"Generating platform section for category: {category}")
-    
-    try:
-        # Prepare the prompt
-        prompt = prepare_prompt(category, documents)
-        
-        # Call the OpenAI API
-        response = get_client().chat.completions.create(
-            model=GPT_MODEL,
-            messages=[
-                {"role": "system", "content": "You are a helpful political analyst who excels at synthesizing diverse concepts into a coherent political platform."},
-                {"role": "user", "content": prompt}
-            ],
-            max_tokens=2000,
-            temperature=0.7
-        )
 
-        # Extract and return the generated content
-        generated_text = response.choices[0].message.content.strip()
-        return generated_text
-    except Exception as e:
-        logger.error(f"Error generating platform for {category}: {str(e)}")
-        return f"Error generating platform for {category}: {str(e)}"
+    # Prepare the prompt
+    prompt = prepare_prompt(category, documents)
+
+    # Call the OpenAI API
+    response = get_client().chat.completions.create(
+        model=GPT_MODEL,
+        messages=[
+            {"role": "system", "content": "You are a helpful political analyst who excels at synthesizing diverse concepts into a coherent political platform."},
+            {"role": "user", "content": prompt}
+        ],
+        max_tokens=2000,
+        temperature=0.7
+    )
+
+    # Extract and return the generated content
+    generated_text = response.choices[0].message.content.strip()
+    return generated_text
 
 def generate_platform(extracted_data):
     """
@@ -192,29 +188,24 @@ def generate_platform(extracted_data):
             platform[category] = "No data available for this category."
     
     # Generate an executive summary
-    try:
-        # Prepare a summary prompt
-        summary_prompt = "Based on the following political platform sections, create an executive summary that presents a cohesive overview of the entire platform. Focus on highlighting the key themes, values, and proposals across all categories, and how they interconnect to form a unified vision:\n\n"
-        for category, section in platform.items():
-            summary_prompt += f"=== {category.upper()} ===\n{section}\n\n"
-        
-        # Generate the summary
-        response = get_client().chat.completions.create(
-            model=GPT_MODEL,
-            messages=[
-                {"role": "system", "content": "You are a skilled political strategist who excels at synthesizing complex policy ideas into compelling, accessible summaries."},
-                {"role": "user", "content": summary_prompt}
-            ],
-            max_tokens=1200,
-            temperature=0.7
-        )
+    summary_prompt = "Based on the following political platform sections, create an executive summary that presents a cohesive overview of the entire platform. Focus on highlighting the key themes, values, and proposals across all categories, and how they interconnect to form a unified vision:\n\n"
+    for category, section in platform.items():
+        summary_prompt += f"=== {category.upper()} ===\n{section}\n\n"
 
-        # Add the summary to the platform
-        platform["executive_summary"] = response.choices[0].message.content.strip()
-    except Exception as e:
-        logger.error(f"Error generating executive summary: {str(e)}")
-        platform["executive_summary"] = "Error generating executive summary."
-    
+    # Generate the summary
+    response = get_client().chat.completions.create(
+        model=GPT_MODEL,
+        messages=[
+            {"role": "system", "content": "You are a skilled political strategist who excels at synthesizing complex policy ideas into compelling, accessible summaries."},
+            {"role": "user", "content": summary_prompt}
+        ],
+        max_tokens=1200,
+        temperature=0.7
+    )
+
+    # Add the summary to the platform
+    platform["executive_summary"] = response.choices[0].message.content.strip()
+
     return platform
 
 def save_platform(platform, output_path):
