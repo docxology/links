@@ -1,0 +1,17 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "compliance-links",
+  "description": "Links is a Python pipeline that takes URL metadata through collection, organization and document rendering. It includes a standalone local organizer for grouping JSON records by keywords and a broader workflow with external collection and model-backed stages.",
+  "version": "1.1.0",
+  "license": "https://spdx.org/licenses/Apache-2.0",
+  "codeRepository": "https://github.com/docxology/compliance-links",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Daniel Ari",
+      "familyName": "Friedman"
+    }
+  ],
+  "dateCreated": "2026-12-26"
+}

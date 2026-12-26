@@ -1,25 +1,21 @@
 paper:
-  title: "Reproducible Organization of Local URL Metadata"
-  subtitle: "A software methods note for Links"
-
+  title: Reproducible Organization of Local URL Metadata
+  subtitle: A software methods note for Links
+  version: 1.1.0
 authors:
-  - name: "Daniel Ari Friedman"
-    orcid: "0000-0001-6232-9096"
-
+- name: Daniel Ari Friedman
+  orcid: 0000-0001-6232-9096
 publication:
   github_repository: docxology/links
   repository_url: https://github.com/docxology/links
-
 metadata:
   language: en
   license: MIT
-
 keywords:
-  - URL metadata
-  - JSON
-  - keyword classification
-  - reproducibility
-
+- URL metadata
+- JSON
+- keyword classification
+- reproducibility
 render:
   formats:
     pdf: true
@@ -27,3 +23,11 @@ render:
     slides: false
     docx: false
     epub: false
+files:
+- 00_abstract.md
+- 01_context.md
+- 02_local_contract.md
+- 03_fixture.md
+- 04_reproduction.md
+- 99_references.md
+- preamble.md
