@@ -1,4 +1,4 @@
-# API index — compliance-links
+# API index — links
 
 Generated-by-hand starting point; refine with the repository's real public API.
 

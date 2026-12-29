@@ -1,11 +1,13 @@
 # Versioning and releases
 
-`compliance-links` uses Semantic Versioning (or CalVer `YYYY.MM.DD[.N]`). The version
+`links` uses calendar versioning (`YYYY.MM.DD[.N]`). The version
 must agree in `pyproject.toml`, the package `__version__` when present,
-`CITATION.cff`, and the newest released `CHANGELOG.md` heading.
+`CITATION.cff`, and the first version heading in `CHANGELOG.md`.
 
-Current version: `1.1.0`.
+The development version is `2026.12.29`.
 
 Before release: regenerate derived docs, run tests, add release notes under
 `docs/releases/`, and tag only with maintainer authorization. Never move or
 delete tags or minted DOIs.
+
+The release date `2026-12-26` belongs to `1.1.0`. Leave `date-released` out of the development citation until a new release is published.
