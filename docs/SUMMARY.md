@@ -31,7 +31,7 @@ End-to-end pipeline that turns curated URL lists into structured political philo
 
 ## Version
 
-See [`CHANGELOG.md`](CHANGELOG.md). Current version in `pyproject.toml` is 1.1.0.
+See the [changelog](../CHANGELOG.md) for release history and [the package manifest](../pyproject.toml) for the current development version.
 
 This file serves as the 5-minute overview. For details see the linked documents.
 

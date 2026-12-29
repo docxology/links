@@ -1,6 +1,6 @@
 [project]
 name = "links-pipeline"
-version = "1.1.0"
+version = "2026.12.29"
 description = "URL → scrape → LLM extraction → essays → platform → Markdown/HTML → images"
 readme = "README.md"
 requires-python = ">=3.12"

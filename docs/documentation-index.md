@@ -1,4 +1,4 @@
-# Documentation index — compliance-links
+# Documentation index — links
 
 | Document | Purpose |
 | --- | --- |

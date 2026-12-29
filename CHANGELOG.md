@@ -1,10 +1,16 @@
 # Changelog
 
-All notable changes to `compliance-links` are documented here. The format follows
+All notable changes to `links` are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+[Calendar Versioning](https://calver.org/).
 
 ## [Unreleased]
+
+## [2026.12.29] (planned)
+
+### Changed
+
+- Use calendar versions in the form `YYYY.MM.DD`, with an optional same-day revision. Earlier release identifiers remain unchanged.
 
 ## [1.1.0] - 2026-12-26
 
