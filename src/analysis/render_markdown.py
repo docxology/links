@@ -93,16 +93,13 @@ def render_markdown(platform_data):
                 # Process each section with proper Markdown formatting
                 for section in sections:
                     if section.strip():
-                        # Extract section title
-                        section_title = section.split("\n")[0].strip()
-                        if ":" in section_title:
-                            title, _ = section_title.split(":", 1)
-                            markdown += f"### {title}\n\n"
-                        else:
-                            markdown += f"### {section_title}\n\n"
-                        
-                        # Add the rest of the section content
-                        content_lines = section.split("\n")[1:]
+                        title_line, *body_lines = section.split("\n")
+                        title, separator, inline_body = title_line.lstrip().partition(":")
+                        if not separator:
+                            title = title.rstrip()
+                        markdown += f"### {title}\n\n"
+
+                        content_lines = [inline_body.lstrip(), *body_lines]
                         content_text = "\n".join(line for line in content_lines if line.strip())
                         markdown += content_text + "\n\n"
             else:
