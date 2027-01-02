@@ -41,6 +41,27 @@ def test_render_markdown(sample_platform):
     assert "*This political platform was generated based on analysis of multiple sources" in markdown
 
 
+def test_render_markdown_preserves_inline_section_body():
+    doc = {
+        "other": (
+            "1. Overview: Keep the ledger current: record changes.\n"
+            "Keep one copy.\n"
+            "2. Steps:\n"
+            "Record each change.\n"
+            "3. Notes without colon\n"
+            "Store the notes."
+        ),
+    }
+
+    markdown = render_markdown(doc)
+
+    assert (
+        "### 1. Overview\n\nKeep the ledger current: record changes.\nKeep one copy.\n\n"
+        "### 2. Steps\n\nRecord each change.\n\n"
+        "### 3. Notes without colon\n\nStore the notes."
+    ) in markdown
+
+
 def test_render_html(sample_platform):
     """Test rendering HTML from the platform."""
     # Call the function
