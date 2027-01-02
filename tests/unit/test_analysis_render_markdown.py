@@ -44,7 +44,7 @@ def test_render_markdown(sample_platform):
 def test_render_markdown_preserves_inline_section_body():
     doc = {
         "other": (
-            "1. Overview: Keep the ledger current: record changes.\n"
+            "1. Overview: Keep the ledger current: record changes.  \n"
             "Keep one copy.\n"
             "2. Steps:\n"
             "Record each change.\n"
@@ -56,7 +56,7 @@ def test_render_markdown_preserves_inline_section_body():
     markdown = render_markdown(doc)
 
     assert (
-        "### 1. Overview\n\nKeep the ledger current: record changes.\nKeep one copy.\n\n"
+        "### 1. Overview\n\nKeep the ledger current: record changes.  \nKeep one copy.\n\n"
         "### 2. Steps\n\nRecord each change.\n\n"
         "### 3. Notes without colon\n\nStore the notes."
     ) in markdown

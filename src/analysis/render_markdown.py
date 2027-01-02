@@ -94,10 +94,12 @@ def render_markdown(platform_data):
                 for section in sections:
                     if section.strip():
                         title_line, *body_lines = section.split("\n")
-                        title, _, inline_body = title_line.strip().partition(":")
+                        title, separator, inline_body = title_line.lstrip().partition(":")
+                        if not separator:
+                            title = title.rstrip()
                         markdown += f"### {title}\n\n"
 
-                        content_lines = [inline_body.strip(), *body_lines]
+                        content_lines = [inline_body.lstrip(), *body_lines]
                         content_text = "\n".join(line for line in content_lines if line.strip())
                         markdown += content_text + "\n\n"
             else:
